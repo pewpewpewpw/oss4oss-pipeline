@@ -1,0 +1,22 @@
+# 심사위원:
+#   docker compose up --build
+#   docker compose run --rm api python -m src.cli scan https://github.com/appsecco/dvna
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./workspace:/app/workspace
+      - ./raw:/app/raw
+    environment:
+      OSS4OSS_DATA: /app/data
+      OSS4OSS_WORKSPACE: /app/workspace
+      OSS4OSS_RAW: /app/raw
+      OSS4OSS_BIN: /usr/local/bin
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
